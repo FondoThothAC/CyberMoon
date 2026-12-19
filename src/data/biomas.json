@@ -1,0 +1,134 @@
+{
+  "planetName": "Ciudad Orbital 707",
+  "planetRadius": 260,
+  "sublevelRadius": 185,
+  "coreRadius": 72,
+  "biomes": [
+    {
+      "id": "frozen",
+      "name": "Sector Congelado",
+      "region": "north_cap",
+      "wedgeIndex": -1,
+      "ground": "#9fb6c6",
+      "building": "#c4d4e0",
+      "accent": "#82e9ff",
+      "neon": "#9ffcff",
+      "fogTint": "#182838",
+      "propStyle": "ice_spires",
+      "loreTitle": "Casquete Norte — Sector Congelado",
+      "loreText": "Bodegas criogénicas, tuberías congeladas y hielo perpetuo. Aquí se almacena lo que no debe calentarse: reservas de datos, biobancos y mercancía que espera el próximo transporte."
+    },
+    {
+      "id": "undercity",
+      "name": "Sub-ciudad",
+      "region": "south_cap",
+      "wedgeIndex": -1,
+      "ground": "#211d24",
+      "building": "#3a3140",
+      "accent": "#b388ff",
+      "neon": "#ff8a65",
+      "fogTint": "#1d1424",
+      "propStyle": "industrial_pipes",
+      "loreTitle": "Casquete Sur — La Sub-ciudad",
+      "loreText": "Puerta principal a los niveles bajos. Mercado negro, túneles y viviendas apiladas. La gente que mantiene viva la megaestructura habita aquí, bajo la luz artificial constante."
+    },
+    {
+      "id": "neon",
+      "name": "Centro de Neón",
+      "region": "wedge",
+      "wedgeIndex": 0,
+      "ground": "#2b2733",
+      "building": "#4a4258",
+      "accent": "#ff2e93",
+      "neon": "#00f0ff",
+      "fogTint": "#18142a",
+      "propStyle": "neon_towers",
+      "loreTitle": "Gajo NE — Centro de Neón",
+      "loreText": "El corazón urbano de Ciudad Orbital: torres altísimas, mercado central, pasarelas y letreros luminosos. Sede de las corporaciones y anuncios visibles desde cualquier ángulo del sector."
+    },
+    {
+      "id": "water",
+      "name": "Reservorio de Agua",
+      "region": "wedge",
+      "wedgeIndex": 1,
+      "ground": "#1b4a63",
+      "building": "#3d7089",
+      "accent": "#4fc3f7",
+      "neon": "#40e0ff",
+      "fogTint": "#10283a",
+      "propStyle": "aqua_platforms",
+      "loreTitle": "Gajo E — Reservorio de Agua",
+      "loreText": "Canal anular con el agua de toda la estación, muelles y puentes suspendidos. Aquí atracan las naves cisterna y se regula el líquido que desciende a las capas profundas."
+    },
+    {
+      "id": "spaceport",
+      "name": "Puerto Espacial Industrial",
+      "region": "wedge",
+      "wedgeIndex": 2,
+      "ground": "#3b3a38",
+      "building": "#6b665e",
+      "accent": "#ffb300",
+      "neon": "#ffd54f",
+      "fogTint": "#24201a",
+      "propStyle": "launch_pads",
+      "loreTitle": "Gajo SE — Puerto Espacial Industrial",
+      "loreText": "Astilleros, grúas orbitales, plataformas de naves de carga y zonas de chatarra. Es la entrada principal de materia prima y la salida de mercancía hacia el espacio exterior."
+    },
+    {
+      "id": "droid_desert",
+      "name": "Desierto de Droides",
+      "region": "wedge",
+      "wedgeIndex": 3,
+      "ground": "#8a6a3f",
+      "building": "#a88453",
+      "accent": "#e0b96b",
+      "neon": "#ffe082",
+      "fogTint": "#2d2115",
+      "propStyle": "solar_monoliths",
+      "loreTitle": "Gajo SO — Desierto de Droides",
+      "loreText": "Arena manufacturada con naves hundidas y mercados secos. Aquí se reciclan droides obsoletos y se recuperan piezas valiosas de antiguos naufragios orbitales."
+    },
+    {
+      "id": "gardens",
+      "name": "Jardines Elevados",
+      "region": "wedge",
+      "wedgeIndex": 4,
+      "ground": "#35502e",
+      "building": "#5f7a52",
+      "accent": "#c5e1a4",
+      "neon": "#a8ff8f",
+      "fogTint": "#18291a",
+      "propStyle": "zen_terraces",
+      "loreTitle": "Gajo O — Jardines Elevados",
+      "loreText": "Parques entre torres, lagos artificiales y miradores panorámicos. El único sector de la megaestructura donde el horizonte se permite ser abierto y verde."
+    },
+    {
+      "id": "hydroponic_jungle",
+      "name": "Domo de Selva Hidropónica",
+      "region": "wedge",
+      "wedgeIndex": 5,
+      "ground": "#1f4d2a",
+      "building": "#3d6b3f",
+      "accent": "#8bc34a",
+      "neon": "#7cffb2",
+      "fogTint": "#112b1b",
+      "propStyle": "hydro_domes",
+      "loreTitle": "Gajo NO — Domo de Selva Hidropónica",
+      "loreText": "Un domo verde con selva densa, cascadas y cultivos verticales. Es la despensa viva de la ciudad; todo el aire que respira el resto de la esfera nace aquí."
+    }
+  ],
+  "innerLayers": [
+    {
+      "id": "layer_subcity",
+      "name": "Bóveda de Sub-ciudad",
+      "loreTitle": "Capa Interior — Bóveda de Sub-ciudad",
+      "loreText": "Calles de servicio, túneles presurizados, fábricas y viviendas apiladas bajo la corteza exterior. Conectada con la superficie y el núcleo mediante pozos de campos de fuerza."
+    },
+    {
+      "id": "layer_core",
+      "name": "El Núcleo (Gravedad Cero)",
+      "loreTitle": "Centro de la Esfera — El Núcleo 0-G",
+      "loreText": "El vacío habitable en el corazón de Ciudad Orbital: plaza central en gravedad cero, mercado flotante y pasarelas que cruzan el vacío interior entre haces de energía."
+    }
+  ]
+}

@@ -1,0 +1,456 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    font-family: "Courier Prime", "Courier New", Courier, monospace;
+    background-color: #0b0e18;
+    color: #1f1b16;
+  }
+}
+
+.font-display {
+  font-family: "Oswald", "Impact", "Georgia", serif;
+}
+
+/* ==================== TEMA 1: SONORA 1958 (PAPEL VINTAGE, SIN BACKDROP-FILTER) ==================== */
+body.theme-sonora {
+  background-color: #1e1a16;
+  color: #1f1b16;
+}
+
+.paper-card {
+  background-color: rgba(243, 235, 214, 0.94);
+  border: 1.5px solid #2b241d;
+  box-shadow: 3px 3px 0 rgba(20, 16, 12, 0.45);
+  color: #1f1b16;
+}
+
+.paper-modal {
+  background-color: #f3ebd6;
+  border: 2px solid #1f1b16;
+  box-shadow: 6px 6px 0 rgba(18, 14, 10, 0.6);
+  color: #1f1b16;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgba(14, 12, 10, 0.72);
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.paper-btn {
+  background-color: #f3ebd6;
+  color: #1f1b16;
+  border: 1.5px solid #1f1b16;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(20, 16, 12, 0.4);
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms ease, border-color 120ms ease;
+}
+
+.paper-btn:hover {
+  background-color: #e6d9b8;
+  transform: translate(-1px, -1px);
+}
+
+.paper-btn:active {
+  transform: translate(1px, 1px);
+}
+
+.paper-btn:focus-visible {
+  outline: 2px solid #a9261e;
+  outline-offset: 2px;
+}
+
+.paper-btn-accent {
+  background-color: #a9261e;
+  color: #f8f2e4;
+  border-color: #1f1b16;
+}
+
+.paper-btn-accent:hover {
+  background-color: #8f1f18;
+}
+
+.paper-btn-sm {
+  background-color: #e8dcc0;
+  color: #1f1b16;
+  border: 1px solid #1f1b16;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.paper-btn-sm:hover {
+  background-color: #dcd0b0;
+}
+
+/* Clases semánticas adaptables (valores base Sonora 1958) */
+.hud-divider {
+  border-color: rgba(31, 27, 22, 0.22);
+}
+
+.hud-text-primary {
+  color: #1f1b16;
+}
+
+.hud-text-secondary {
+  color: #2b241d;
+}
+
+.hud-text-muted {
+  color: #594d3f;
+}
+
+.hud-text-accent {
+  color: #a9261e;
+}
+
+.hud-text-teal {
+  color: #1f6b6b;
+}
+
+.hud-bar-track {
+  background-color: #d8ccb2;
+  border: 1px solid rgba(31, 27, 22, 0.32);
+}
+
+.hud-bar-health {
+  background-color: #a9261e;
+}
+
+.hud-bar-boost {
+  background-color: #1f6b6b;
+}
+
+.hud-bar-jetpack {
+  background-color: #6d28d9;
+}
+
+.hud-inner-box {
+  background-color: #ebe1c6;
+  border: 1px solid rgba(31, 27, 22, 0.25);
+}
+
+.hud-modal-card {
+  background-color: #f7f1e1;
+  border: 1px solid rgba(31, 27, 22, 0.3);
+}
+
+.hud-modal-card-highlight {
+  background-color: #fff9ea;
+  border: 2px solid #a9261e;
+}
+
+.hud-crosshair-line {
+  background-color: #f3ebd6;
+}
+
+.hud-minimap-frame {
+  border: 1px solid rgba(31, 27, 22, 0.45);
+  background-color: #120f1c;
+}
+
+/* ==================== TEMA 2: CIUDAD ORBITAL CYBER707 (OSCURO NEÓN, CERO BACKDROP-FILTER) ==================== */
+body.theme-orbital {
+  background-color: #090c16;
+  color: #eaf7ff;
+}
+
+body.theme-orbital .paper-card {
+  background-color: rgba(11, 15, 27, 0.92);
+  border: 1.5px solid rgba(0, 240, 255, 0.48);
+  border-top: 2px solid #00f0ff;
+  box-shadow: 0 0 0 1px rgba(0, 240, 255, 0.14), 4px 4px 0 rgba(3, 5, 12, 0.72);
+  color: #eaf7ff;
+}
+
+body.theme-orbital .paper-modal {
+  background-color: #0d1221;
+  border: 2px solid #00f0ff;
+  box-shadow: 0 0 0 1px rgba(255, 46, 147, 0.28), 6px 6px 0 rgba(2, 4, 10, 0.85);
+  color: #eaf7ff;
+}
+
+body.theme-orbital .modal-backdrop {
+  background-color: rgba(4, 7, 15, 0.78);
+}
+
+body.theme-orbital .paper-btn {
+  background-color: #141c31;
+  color: #e6f7ff;
+  border: 1.5px solid rgba(0, 240, 255, 0.55);
+  box-shadow: 2px 2px 0 rgba(2, 4, 12, 0.7);
+}
+
+body.theme-orbital .paper-btn:hover {
+  background-color: #1c2844;
+  border-color: #00f0ff;
+  color: #ffffff;
+}
+
+body.theme-orbital .paper-btn:focus-visible {
+  outline: 2px solid #00f0ff;
+  outline-offset: 2px;
+}
+
+body.theme-orbital .paper-btn-accent {
+  background-color: #c81b6e;
+  color: #fff5fa;
+  border-color: #ff5ca8;
+}
+
+body.theme-orbital .paper-btn-accent:hover {
+  background-color: #e2227e;
+  border-color: #ff8bc2;
+}
+
+body.theme-orbital .paper-btn-sm {
+  background-color: #151e34;
+  color: #d6f4ff;
+  border: 1px solid rgba(0, 240, 255, 0.5);
+}
+
+body.theme-orbital .paper-btn-sm:hover {
+  background-color: #1f2e4e;
+  border-color: #00f0ff;
+}
+
+body.theme-orbital .hud-divider {
+  border-color: rgba(0, 240, 255, 0.24);
+}
+
+body.theme-orbital .hud-text-primary {
+  color: #edf9ff;
+}
+
+body.theme-orbital .hud-text-secondary {
+  color: #c8dfef;
+}
+
+body.theme-orbital .hud-text-muted {
+  color: #8ab0c9;
+}
+
+body.theme-orbital .hud-text-accent {
+  color: #ff4da6;
+}
+
+body.theme-orbital .hud-text-teal {
+  color: #00f0ff;
+}
+
+body.theme-orbital .hud-bar-track {
+  background-color: #1a243d;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+}
+
+body.theme-orbital .hud-bar-health {
+  background-color: #ff3366;
+}
+
+body.theme-orbital .hud-bar-boost {
+  background-color: #00f0ff;
+}
+
+body.theme-orbital .hud-bar-jetpack {
+  background-color: #b388ff;
+}
+
+body.theme-orbital .hud-inner-box {
+  background-color: #131c31;
+  border: 1px solid rgba(0, 240, 255, 0.3);
+}
+
+body.theme-orbital .hud-modal-card {
+  background-color: #121a2e;
+  border: 1px solid rgba(0, 240, 255, 0.28);
+}
+
+body.theme-orbital .hud-modal-card-highlight {
+  background-color: #1f1633;
+  border: 2px solid #ff2e93;
+}
+
+body.theme-orbital .hud-crosshair-line {
+  background-color: #00f0ff;
+}
+
+body.theme-orbital .hud-minimap-frame {
+  border: 1px solid rgba(0, 240, 255, 0.55);
+  background-color: #080b14;
+}
+
+/* Modal de ajustes con vista previa en vivo de la escena 3D */
+.modal-backdrop-live {
+  background-color: rgba(6, 9, 18, 0.34);
+  justify-content: flex-end;
+  padding: 1rem 1.25rem;
+}
+
+.hud-range {
+  width: 100%;
+  accent-color: #a9261e;
+  cursor: pointer;
+}
+
+body.theme-orbital .hud-range {
+  accent-color: #00f0ff;
+}
+
+.hud-select {
+  background-color: #ebe1c6;
+  color: #1f1b16;
+  border: 1.5px solid #1f1b16;
+  padding: 0.28rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+body.theme-orbital .hud-select {
+  background-color: #141c31;
+  color: #e6f7ff;
+  border: 1.5px solid rgba(0, 240, 255, 0.55);
+}
+
+.paper-btn-wave-active {
+  background-color: #ff2e93 !important;
+  color: #ffffff !important;
+  border-color: #ffd54f !important;
+}
+
+.studio-tab-active,
+.mission-filter-active {
+  background-color: #a9261e !important;
+  color: #f8f2e4 !important;
+  border-color: #1f1b16 !important;
+}
+
+body.theme-orbital .studio-tab-active,
+body.theme-orbital .mission-filter-active {
+  background-color: #00b8d4 !important;
+  color: #06101c !important;
+  border-color: #7cfcff !important;
+}
+
+.studio-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.4rem 0.5rem;
+  border: 1.5px solid rgba(0, 240, 255, 0.35);
+  background-color: #141c31;
+  color: #e6f7ff;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+
+.studio-swatch:hover {
+  border-color: #00f0ff;
+  transform: translateY(-1px);
+}
+
+.studio-swatch.is-selected {
+  border-color: #ff2e93;
+  box-shadow: 0 0 0 1px #ff2e93;
+  background-color: #211838;
+}
+
+.studio-swatch-bar {
+  width: 100%;
+  height: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.studio-decal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  border: 1.5px solid rgba(0, 240, 255, 0.32);
+  background-color: #101729;
+  color: #e6f7ff;
+  cursor: pointer;
+  text-align: center;
+}
+
+.studio-decal-card.is-selected {
+  border-color: #00f0ff;
+  box-shadow: 0 0 0 1px #00f0ff;
+  background-color: #192642;
+}
+
+.studio-decal-thumb {
+  width: 100%;
+  height: 44px;
+  object-fit: contain;
+  background-color: #070a12;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.studio-color-input {
+  width: 34px;
+  height: 22px;
+  padding: 0;
+  border: 1.5px solid rgba(0, 240, 255, 0.55);
+  background: transparent;
+  cursor: pointer;
+}
+
+.glb-dropzone {
+  border: 1.5px dashed rgba(0, 240, 255, 0.5);
+  background-color: #0d1426;
+  padding: 0.55rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.glb-dropzone:hover,
+.glb-dropzone.is-dragover {
+  border-color: #ff2e93;
+  background-color: #1a1630;
+}
+
+.hack-seq-btn {
+  min-width: 24px;
+  height: 22px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1.5px solid rgba(0, 240, 255, 0.45);
+  background-color: #141c31;
+  color: #8ab0c9;
+  cursor: pointer;
+}
+
+.hack-seq-btn.is-done {
+  border-color: #00f0ff;
+  background-color: #00b8d4;
+  color: #06101c;
+}
+
+.hack-seq-btn.is-current {
+  border-color: #ff2e93;
+  background-color: #c81b6e;
+  color: #ffffff;
+}
+
+

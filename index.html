@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KINO VICE — Ciudad Orbital & Sonora 1958</title>
+    <meta
+      name="description"
+      content="Mundo abierto 3D: DLC espacial esférico Ciudad Orbital (Cyber707) con 8 biomas, subniveles, drones policía, parkour con jetpack y contratos cyber, más Sonora 1958."
+    />
+    <meta property="og:title" content="KINO VICE — Ciudad Orbital & Sonora 1958" />
+    <meta
+      property="og:description"
+      content="Mundo abierto 3D Cyberpunk en Ciudad Orbital con 8 biomas, armas cyber, jetpack, dash aéreo y Sonora 1958."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Oswald:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="theme-orbital m-0 p-0 w-screen h-screen overflow-hidden select-none">
+    <!-- Lienzo 3D a pantalla completa -->
+    <div id="game-viewport" class="fixed inset-0 w-full h-full"></div>
+
+    <!-- Retícula central discreta para apuntar en primera/tercera persona -->
+    <div
+      id="crosshair"
+      class="pointer-events-none fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-3.5 h-3.5 opacity-80"
+      aria-hidden="true"
+    >
+      <div class="hud-crosshair-line absolute left-1/2 top-0 -translate-x-1/2 w-[1.5px] h-3.5"></div>
+      <div class="hud-crosshair-line absolute top-1/2 left-0 -translate-y-1/2 h-[1.5px] w-3.5"></div>
+    </div>
+
+    <!-- Capa HUD adaptable: Cyber707 (Ciudad Orbital) / Expediente 1958 (Sonora) -->
+    <div id="hud-overlay" class="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-4 transition-opacity duration-200">
+      <!-- Fila Superior: Estado del jugador (izquierda) y barra de acciones (derecha) -->
+      <div class="flex items-start justify-between gap-4">
+        <!-- Ficha superior izquierda -->
+        <section class="paper-card pointer-events-auto max-w-sm px-4 py-3">
+          <div class="flex items-center gap-3 border-b hud-divider pb-2">
+            <div
+              id="hud-sector-icon"
+              class="w-10 h-10 shrink-0 border hud-divider bg-[#121626] overflow-hidden [&>svg]:w-full [&>svg]:h-full [&>svg]:block"
+              aria-hidden="true"
+            ></div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-baseline justify-between gap-2">
+                <h1 class="font-display text-lg font-bold tracking-wide hud-text-primary whitespace-nowrap">
+                  KINO VICE
+                </h1>
+                <span id="hud-money" class="text-xs font-bold tabular-nums hud-text-teal whitespace-nowrap">
+                  $2,000 MXN
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-[11px] mt-0.5">
+                <span id="hud-zone" class="font-bold hud-text-primary truncate">Centro de Neón</span>
+                <span id="hud-sublevel" class="hud-text-muted whitespace-nowrap shrink-0">
+                  Capa 1 · Superficie
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-[10px] mt-0.5">
+                <span id="hud-weather" class="hud-text-muted truncate">Lluvia Neón</span>
+                <span id="hud-drones" class="hidden font-bold hud-text-accent whitespace-nowrap shrink-0">
+                  DRONES: 0
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-2 flex items-center justify-between gap-4">
+            <!-- Salud -->
+            <div class="flex items-center gap-2 flex-1">
+              <span class="text-[11px] font-bold hud-text-muted">SALUD</span>
+              <div class="h-2 flex-1 hud-bar-track overflow-hidden">
+                <div id="hud-health-bar" class="h-full hud-bar-health transition-transform duration-150 origin-left"></div>
+              </div>
+              <span id="hud-health-text" class="text-[11px] font-bold tabular-nums hud-text-primary w-8 text-right">100</span>
+            </div>
+
+            <!-- Estrellas de búsqueda policial -->
+            <div
+              id="hud-stars"
+              class="text-sm tracking-widest tabular-nums hud-text-accent whitespace-nowrap"
+              title="Nivel de búsqueda policial"
+            >
+              ☆☆☆☆☆
+            </div>
+          </div>
+
+          <!-- Objetivo de misión activa -->
+          <div id="hud-mission-box" class="hidden mt-2.5 pt-2 border-t hud-divider text-xs">
+            <div class="flex items-center justify-between gap-2 font-bold hud-text-accent">
+              <span id="hud-mission-title" class="truncate">Misión activa</span>
+              <span id="hud-mission-timer" class="tabular-nums whitespace-nowrap">00s</span>
+            </div>
+            <p id="hud-mission-objective" class="mt-0.5 text-[11px] hud-text-secondary leading-snug"></p>
+          </div>
+
+          <!-- Panel de Combate por Oleadas (8 sectores de Ciudad Orbital) -->
+          <div id="hud-wave-banner" class="hidden mt-2.5 pt-2 border-t hud-divider text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span id="hud-wave-title" class="font-display text-sm font-bold tracking-wide hud-text-accent">
+                OLEADA 1
+              </span>
+              <span id="hud-wave-count" class="text-[11px] font-bold tabular-nums hud-text-teal whitespace-nowrap">
+                Drones: 0/0
+              </span>
+            </div>
+            <div class="mt-0.5 flex items-center justify-between gap-2 text-[10px]">
+              <span id="hud-wave-sector" class="hud-text-secondary truncate">Sector: Centro de Neón</span>
+              <span id="hud-wave-status" class="font-bold hud-text-accent whitespace-nowrap"></span>
+            </div>
+          </div>
+
+          <!-- Panel de Pirateo en Zona (Progreso + Secuencia interactiva [1-4] + EMP) -->
+          <div id="hud-hack-panel" class="hidden mt-2.5 pt-2 border-t hud-divider text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span id="hud-hack-node" class="font-display text-sm font-bold tracking-wide hud-text-teal truncate">
+                PIRATEO 1/2
+              </span>
+              <span id="hud-hack-zone-state" class="text-[10px] font-bold tabular-nums hud-text-accent whitespace-nowrap">
+                EN ZONA
+              </span>
+            </div>
+            <div class="mt-1 flex items-center gap-2">
+              <div class="h-2 flex-1 hud-bar-track overflow-hidden">
+                <div id="hud-hack-bar" class="h-full hud-bar-boost transition-transform duration-100 origin-left"></div>
+              </div>
+              <span id="hud-hack-pct" class="text-[11px] font-bold tabular-nums hud-text-primary w-9 text-right">0%</span>
+            </div>
+            <div class="mt-1.5 flex items-center justify-between gap-2">
+              <span id="hud-hack-seq-label" class="text-[10px] hud-text-muted whitespace-nowrap">
+                SECUENCIA [1-4] (+30% EMP):
+              </span>
+              <div id="hud-hack-seq" class="flex items-center gap-1"></div>
+            </div>
+          </div>
+
+          <!-- Panel de Entrega Express a Alta Velocidad (Callejones / Aros Aéreos) -->
+          <div id="hud-courier-panel" class="hidden mt-2.5 pt-2 border-t hud-divider text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span id="hud-courier-mode" class="font-display text-sm font-bold tracking-wide hud-text-teal">
+                ENTREGA EXPRESS
+              </span>
+              <span id="hud-courier-mult" class="text-xs font-bold tabular-nums hud-text-accent whitespace-nowrap">
+                x1.0
+              </span>
+            </div>
+            <div class="mt-0.5 flex items-center justify-between gap-2 text-[10px] tabular-nums">
+              <span id="hud-courier-cp" class="hud-text-secondary">Punto 1/6</span>
+              <span id="hud-courier-bonus" class="font-bold hud-text-teal">Bono vel: +$0 MXN</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Acciones rápidas superiores derechas (una sola fila limpia) -->
+        <nav class="pointer-events-auto flex flex-wrap items-center justify-end gap-2">
+          <button id="btn-waves" type="button" class="paper-btn whitespace-nowrap shrink-0" title="Activar o detener combate por oleadas de drones en los 8 sectores">
+            Oleadas [G]
+          </button>
+          <button id="btn-missions" type="button" class="paper-btn whitespace-nowrap shrink-0">
+            Misiones
+          </button>
+          <button id="btn-lore" type="button" class="paper-btn whitespace-nowrap shrink-0">
+            Archivo 707 (0/10)
+          </button>
+          <button id="btn-shop" type="button" class="paper-btn whitespace-nowrap shrink-0">
+            Estudio / Taller
+          </button>
+          <button id="btn-world" type="button" class="paper-btn paper-btn-accent whitespace-nowrap shrink-0">
+            Mapa: Sonora 1958
+          </button>
+          <button id="btn-settings" type="button" class="paper-btn whitespace-nowrap shrink-0">
+            Ajustes
+          </button>
+          <button id="btn-pause" type="button" class="paper-btn whitespace-nowrap shrink-0">
+            Controles [Esc]
+          </button>
+          <button id="btn-zen" type="button" class="paper-btn whitespace-nowrap shrink-0" title="Ocultar HUD para Modo Cine">
+            Cine [H]
+          </button>
+        </nav>
+      </div>
+
+      <!-- Centro inferior: Notificación temporal y aviso de interacción -->
+      <div class="flex flex-col items-center gap-2 my-auto pb-2">
+        <div
+          id="hud-toast"
+          class="hidden paper-card px-4 py-2 text-xs font-bold hud-text-primary text-center max-w-md"
+        ></div>
+        <div
+          id="hud-prompt"
+          class="hidden paper-card px-4 py-1.5 text-xs font-bold hud-text-accent text-center"
+        ></div>
+      </div>
+
+      <!-- Fila Inferior: Minimapa (izquierda) y Velocímetro / Jetpack / Arma / Radio (derecha) -->
+      <div class="flex items-end justify-between gap-4">
+        <!-- Minimapa estilo Radar Orbital / Cartografía 1958 -->
+        <div class="paper-card pointer-events-auto p-2">
+          <div class="flex items-center justify-between text-[10px] font-bold hud-text-muted mb-1 px-0.5">
+            <span id="minimap-label">RADAR ORBITAL</span>
+            <span id="hud-gamepad-label" class="truncate max-w-[92px]">Teclado</span>
+          </div>
+          <canvas
+            id="minimap-canvas"
+            width="164"
+            height="164"
+            class="block hud-minimap-frame"
+          ></canvas>
+        </div>
+
+        <!-- Guía contextual discreta en la base (muestra gatillos y palanca al conducir) -->
+        <div
+          id="hud-controls-hint"
+          class="hidden lg:block paper-card px-3.5 py-1.5 text-[11px] font-bold hud-text-secondary text-center max-w-lg truncate"
+        >
+          WASD Mover · Espacio Jetpack · V/Clic Der Dash · Clic Izq Disparar · G Oleadas
+        </div>
+
+        <!-- Instrumentos: Velocidad, Turbo / Jetpack / Dash, Arma, Cámara y Radio -->
+        <div class="paper-card pointer-events-auto px-4 py-3 min-w-[280px] max-w-xs">
+          <div class="flex items-baseline justify-between gap-4 border-b hud-divider pb-2">
+            <div>
+              <div id="hud-vehicle" class="text-xs font-bold hud-text-primary">A pie</div>
+              <div class="text-[11px] hud-text-muted">
+                Cámara [C]: <span id="hud-camera" class="font-bold hud-text-primary">3ra</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <span id="hud-speed" class="font-display text-2xl font-bold tabular-nums hud-text-primary">0</span>
+              <span class="text-[11px] hud-text-muted ml-0.5">km/h</span>
+            </div>
+          </div>
+
+          <!-- Turbo de vehículo -->
+          <div id="hud-boost-row" class="hidden mt-2 flex items-center gap-2 text-[11px]">
+            <span class="font-bold hud-text-teal whitespace-nowrap">TURBO [Shift]</span>
+            <div class="h-2 flex-1 hud-bar-track overflow-hidden">
+              <div id="hud-boost-bar" class="h-full hud-bar-boost transition-transform duration-100 origin-left"></div>
+            </div>
+            <span id="hud-boost-text" class="font-bold tabular-nums hud-text-primary w-8 text-right">100%</span>
+          </div>
+
+          <!-- Parkour Cyber: Jetpack Orbital + Dash Aéreo (solo a pie en Ciudad Orbital) -->
+          <div id="hud-jetpack-row" class="mt-2 space-y-1 text-[11px]">
+            <div class="flex items-center gap-2">
+              <span class="font-bold hud-text-teal whitespace-nowrap">JETPACK [Esp]</span>
+              <div class="h-2 flex-1 hud-bar-track overflow-hidden">
+                <div id="hud-jetpack-bar" class="h-full hud-bar-jetpack transition-transform duration-100 origin-left"></div>
+              </div>
+              <span id="hud-jetpack-text" class="font-bold tabular-nums hud-text-primary w-8 text-right">100%</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="hud-text-muted">DASH AÉREO [V / Clic Der]</span>
+              <span id="hud-dash-status" class="font-bold hud-text-teal">LISTO</span>
+            </div>
+          </div>
+
+          <div class="mt-2 flex items-center justify-between gap-3 text-xs">
+            <span class="hud-text-muted">Arma [1-3]:</span>
+            <span id="hud-weapon" class="font-bold hud-text-primary truncate">Pistola Plasma 707</span>
+          </div>
+
+          <div class="mt-2 pt-2 border-t hud-divider flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div id="hud-radio-dial" class="text-[10px] font-bold hud-text-accent">ORBITAL FM 707</div>
+              <div id="hud-radio-name" class="text-xs font-bold hud-text-primary truncate">
+                Synthwave Cyber707
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-radio-next" type="button" class="paper-btn-sm">Radio [R]</button>
+              <button id="btn-radio-mute" type="button" class="paper-btn-sm">Audio</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botón discreto para restaurar el HUD en Modo Cine -->
+    <button
+      id="btn-zen-restore"
+      type="button"
+      class="hidden fixed bottom-4 right-4 z-30 paper-btn whitespace-nowrap"
+    >
+      Mostrar HUD [H]
+    </button>
+
+    <!-- Modal 1: Misiones, Pirateo y Entregas Express -->
+    <div id="modal-missions" class="modal-backdrop hidden">
+      <div class="paper-modal max-w-2xl w-full p-6">
+        <div class="flex items-center justify-between border-b hud-divider pb-3">
+          <div>
+            <h2 class="font-display text-2xl font-bold hud-text-primary">Tablero de Contratos y Misiones</h2>
+            <p class="text-xs hud-text-muted mt-0.5">
+              Pirateo en los 8 sectores, entregas express en callejones o aros aéreos, contratos cyber y Sonora 1958.
+            </p>
+          </div>
+          <button data-close-modal type="button" class="paper-btn">Cerrar</button>
+        </div>
+
+        <div id="missions-filter-bar" class="mt-3 flex flex-wrap gap-1.5">
+          <button type="button" data-mission-filter="all" class="paper-btn-sm mission-filter-active">Todos</button>
+          <button type="button" data-mission-filter="Pirateo" class="paper-btn-sm">Pirateo</button>
+          <button type="button" data-mission-filter="Entrega Express" class="paper-btn-sm">Entregas Express</button>
+          <button type="button" data-mission-filter="Contrato Cyber" class="paper-btn-sm">Contratos Cyber</button>
+          <button type="button" data-mission-filter="Carreras" class="paper-btn-sm">Carreras</button>
+          <button type="button" data-mission-filter="Sonora" class="paper-btn-sm">Sonora 1958</button>
+        </div>
+
+        <div id="missions-list" class="mt-3 space-y-3 max-h-[58vh] overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+
+    <!-- Modal 2: Estudio Visual 3D, Importador GLB y Taller Cyber707 (acoplado a la derecha con vista previa en vivo) -->
+    <div id="modal-shop" class="modal-backdrop modal-backdrop-live hidden">
+      <div class="paper-modal max-w-lg w-full p-5 max-h-[92vh] flex flex-col">
+        <div class="flex items-center justify-between border-b hud-divider pb-3 shrink-0">
+          <div>
+            <h2 id="shop-modal-title" class="font-display text-2xl font-bold hud-text-primary">
+              Estudio Visual & Taller 707
+            </h2>
+            <p class="text-xs hud-text-muted mt-0.5">
+              Saldo: <strong id="shop-balance" class="hud-text-teal tabular-nums">$2,000 MXN</strong> · Cambios en tiempo real sobre tu modelo 3D
+            </p>
+          </div>
+          <button data-close-modal type="button" class="paper-btn paper-btn-accent">Listo</button>
+        </div>
+
+        <!-- Pestañas del Estudio / Taller -->
+        <div id="shop-tabs-bar" class="mt-3 grid grid-cols-3 gap-1.5 shrink-0">
+          <button type="button" data-shop-tab="studio" class="paper-btn-sm studio-tab-active">
+            Estudio Visual
+          </button>
+          <button type="button" data-shop-tab="glb" class="paper-btn-sm">
+            Modelos GLB
+          </button>
+          <button type="button" data-shop-tab="store" class="paper-btn-sm">
+            Mejoras y Tienda
+          </button>
+        </div>
+
+        <!-- PESTAÑA 1: ESTUDIO VISUAL (Pinturas Holográficas, Calcomanías y LEDs RGB por zona) -->
+        <div id="shop-pane-studio" class="mt-3 space-y-3 overflow-y-auto pr-1 flex-1 text-xs">
+          <!-- Selector de nave/vehículo + invocar en vivo -->
+          <div class="p-2.5 hud-inner-box flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button id="studio-target-hover" type="button" class="paper-btn-sm studio-tab-active">
+                Aerodeslizador 707
+              </button>
+              <button id="studio-target-ship" type="button" class="paper-btn-sm">
+                Caza Orbital 707
+              </button>
+            </div>
+            <button id="studio-btn-reset" type="button" class="paper-btn-sm" title="Restaurar pintura, calcomanía y LEDs">
+              Restablecer
+            </button>
+          </div>
+
+          <!-- Bloque 1: Pintura Holográfica y Acabado PBR -->
+          <div class="p-3 hud-modal-card space-y-2.5">
+            <div class="font-display text-sm font-bold hud-text-teal tracking-wide border-b hud-divider pb-1">
+              PINTURA HOLOGRÁFICA Y ACABADO PBR
+            </div>
+            <div id="studio-finish-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <label class="flex items-center justify-between gap-2">
+                <span class="font-bold hud-text-primary">Tinte Base</span>
+                <input id="studio-base-color" type="color" value="#192a48" class="studio-color-input" />
+              </label>
+              <div>
+                <div class="flex justify-between mb-0.5">
+                  <label for="studio-holo-intensity" class="font-bold hud-text-primary">Brillo Holo</label>
+                  <span id="studio-holo-val" class="tabular-nums hud-text-teal font-bold">85%</span>
+                </div>
+                <input id="studio-holo-intensity" type="range" min="0" max="1.5" step="0.05" value="0.85" class="hud-range" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Bloque 2: Calcomanías HD -->
+          <div class="p-3 hud-modal-card space-y-2.5">
+            <div class="font-display text-sm font-bold hud-text-accent tracking-wide border-b hud-divider pb-1">
+              CALCOMANÍAS DE CARROCERÍA Y ALAS
+            </div>
+            <div id="studio-decal-grid" class="grid grid-cols-3 gap-1.5"></div>
+            <div>
+              <div class="flex justify-between mb-0.5">
+                <label for="studio-decal-opacity" class="font-bold hud-text-primary">Opacidad de Calcomanía</label>
+                <span id="studio-decal-opacity-val" class="tabular-nums hud-text-teal font-bold">92%</span>
+              </div>
+              <input id="studio-decal-opacity" type="range" min="0.2" max="1.0" step="0.04" value="0.92" class="hud-range" />
+            </div>
+          </div>
+
+          <!-- Bloque 3: Luces LED RGB por Zona -->
+          <div class="p-3 hud-modal-card space-y-2.5">
+            <div class="font-display text-sm font-bold hud-text-teal tracking-wide border-b hud-divider pb-1">
+              LUCES LED RGB POR ZONA
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center justify-between gap-2 p-1.5 hud-inner-box">
+                <span class="font-bold hud-text-primary">Bajos / Repulsor</span>
+                <input id="studio-led-underglow" type="color" value="#00f0ff" class="studio-color-input" />
+              </label>
+              <label class="flex items-center justify-between gap-2 p-1.5 hud-inner-box">
+                <span class="font-bold hud-text-primary">Alerón / Franjas</span>
+                <input id="studio-led-trim" type="color" value="#ff2e93" class="studio-color-input" />
+              </label>
+              <label class="flex items-center justify-between gap-2 p-1.5 hud-inner-box">
+                <span class="font-bold hud-text-primary">Faros / Cabina</span>
+                <input id="studio-led-headlights" type="color" value="#aef9ff" class="studio-color-input" />
+              </label>
+              <label class="flex items-center justify-between gap-2 p-1.5 hud-inner-box">
+                <span class="font-bold hud-text-primary">Toberas / Estela</span>
+                <input id="studio-led-thrusters" type="color" value="#00f0ff" class="studio-color-input" />
+              </label>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-1 items-center">
+              <div class="flex items-center justify-between gap-2">
+                <label for="studio-led-mode" class="font-bold hud-text-primary">Modo LED</label>
+                <select id="studio-led-mode" class="hud-select">
+                  <option value="solid">Fijo</option>
+                  <option value="pulse" selected>Pulso Neón</option>
+                  <option value="rainbow">Arcoíris RGB</option>
+                  <option value="strobe">Estrobo</option>
+                </select>
+              </div>
+              <div>
+                <div class="flex justify-between mb-0.5">
+                  <label for="studio-led-intensity" class="font-bold hud-text-primary">Potencia</label>
+                  <span id="studio-led-intensity-val" class="tabular-nums hud-text-teal font-bold">145%</span>
+                </div>
+                <input id="studio-led-intensity" type="range" min="0.4" max="2.4" step="0.05" value="1.45" class="hud-range" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 2: IMPORTADOR LOCAL DE MODELOS 3D (.GLB / .GLTF) -->
+        <div id="shop-pane-glb" class="hidden mt-3 space-y-3 overflow-y-auto pr-1 flex-1 text-xs">
+          <div class="p-3 hud-inner-box leading-relaxed hud-text-secondary">
+            Carga tus propios modelos <strong class="hud-text-primary">.glb</strong> o <strong class="hud-text-primary">.gltf</strong>
+            de Blender o Sketchfab directamente en la escena 3D. El motor los centra, apoya al suelo y escala automáticamente.
+          </div>
+          <div id="glb-slots-list" class="space-y-3"></div>
+        </div>
+
+        <!-- PESTAÑA 3: TIENDA, MEJORAS CYBER Y GARAJE -->
+        <div id="shop-pane-store" class="hidden mt-3 space-y-3 overflow-y-auto pr-1 flex-1">
+          <!-- Despliegue inmediato de naves y aerodeslizadores en Ciudad Orbital -->
+          <div id="shop-garage-banner" class="p-3 hud-inner-box flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs">
+              <div class="font-bold hud-text-primary">Garaje Ciudad Orbital (Despliegue gratuito)</div>
+              <div class="text-[11px] hud-text-muted">Invoca tu vehículo personalizado frente a ti y abórdalo con [F].</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-summon-hover" type="button" class="paper-btn whitespace-nowrap shrink-0">
+                Aerodeslizador 707
+              </button>
+              <button id="btn-summon-ship" type="button" class="paper-btn paper-btn-accent whitespace-nowrap shrink-0">
+                Caza Orbital 3D
+              </button>
+            </div>
+          </div>
+
+          <div id="shop-list" class="grid grid-cols-1 gap-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 2B: Archivo 707 (Lore de los 8 Sectores y Capas Interiores) -->
+    <div id="modal-lore" class="modal-backdrop hidden">
+      <div class="paper-modal max-w-3xl w-full p-6">
+        <div class="flex items-center justify-between border-b hud-divider pb-3">
+          <div>
+            <h2 class="font-display text-2xl font-bold hud-text-primary">Archivo 707 — Lore de Ciudad Orbital</h2>
+            <p class="text-xs hud-text-muted mt-0.5">
+              Terminales escaneadas: <strong id="lore-progress" class="hud-text-teal tabular-nums">0 / 10</strong>
+              · Acércate a los obeliscos holográficos y pulsa [F] para registrar cada sector (+$150 MXN).
+            </p>
+          </div>
+          <button data-close-modal type="button" class="paper-btn">Cerrar</button>
+        </div>
+
+        <div id="lore-list" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+
+    <!-- Modal 3: Calibrador de Mando (NSW Wired + W3C) -->
+    <div id="modal-calibrate" class="modal-backdrop hidden">
+      <div class="paper-modal max-w-2xl w-full p-6">
+        <div class="flex items-center justify-between border-b hud-divider pb-3">
+          <div>
+            <h2 class="font-display text-2xl font-bold hud-text-primary">Calibrar Mando (W3C / NSW Wired)</h2>
+            <p id="cal-pad-name" class="text-xs hud-text-muted mt-0.5">
+              Conecta tu mando y pulsa cualquier botón para detectarlo.
+            </p>
+          </div>
+          <button data-close-modal type="button" class="paper-btn">Cerrar</button>
+        </div>
+
+        <!-- Asistente paso a paso -->
+        <div class="mt-4 p-4 hud-inner-box">
+          <div class="flex items-center justify-between gap-4">
+            <div class="text-xs font-bold hud-text-accent" id="cal-step-title">
+              Paso 1 de 5 — Posición de reposo
+            </div>
+            <button id="btn-cal-start" type="button" class="paper-btn paper-btn-accent">
+              Iniciar calibración guiada
+            </button>
+          </div>
+          <p id="cal-step-desc" class="mt-2 text-xs hud-text-secondary leading-relaxed">
+            Ideal para mandos NSW wired cuyos ejes descansan fuera de 0 o tienen el stick invertido. Pulsa "Iniciar calibración guiada" y sigue los 4 gestos.
+          </p>
+          <div id="cal-action-row" class="hidden mt-3 flex items-center gap-2">
+            <button id="btn-cal-confirm-rest" type="button" class="paper-btn paper-btn-accent">
+              Capturar reposo ahora
+            </button>
+            <span id="cal-detect-status" class="text-xs font-bold hud-text-teal"></span>
+          </div>
+        </div>
+
+        <!-- Monitor en vivo de ejes sin procesar y ejes calibrados -->
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div class="p-3 hud-modal-card">
+            <div class="font-bold hud-text-primary mb-2">Ejes sin procesar (Raw)</div>
+            <div id="cal-raw-axes" class="space-y-1 tabular-nums text-[11px] hud-text-muted">
+              Sin datos de mando.
+            </div>
+          </div>
+
+          <div class="p-3 hud-modal-card">
+            <div class="font-bold hud-text-primary mb-2">Salida calibrada</div>
+            <div id="cal-output-axes" class="space-y-1.5 tabular-nums text-[11px] hud-text-secondary"></div>
+            <div class="mt-3 pt-2 border-t hud-divider flex items-center justify-between gap-2">
+              <label for="cal-deadzone" class="text-[11px] font-bold hud-text-primary">Zona muerta:</label>
+              <input id="cal-deadzone" type="range" min="0.05" max="0.4" step="0.01" value="0.16" class="w-28" />
+              <span id="cal-deadzone-val" class="tabular-nums text-[11px] hud-text-primary">0.16</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Remapeo rápido de botones principales -->
+        <div class="mt-4 p-3 hud-modal-card">
+          <div class="font-bold text-xs hud-text-primary mb-2">Botones asignados (haz clic para reasignar)</div>
+          <div id="cal-buttons-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t hud-divider">
+          <button id="btn-cal-reset" type="button" class="paper-btn">Restablecer W3C</button>
+          <button id="btn-cal-save" type="button" class="paper-btn paper-btn-accent">
+            Guardar en localStorage
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 4: Pausa y Guía de Controles -->
+    <div id="modal-pause" class="modal-backdrop hidden">
+      <div class="paper-modal max-w-xl w-full p-6">
+        <div class="flex items-center justify-between border-b hud-divider pb-3">
+          <div>
+            <h2 class="font-display text-2xl font-bold hud-text-primary">KINO VICE — Ciudad Orbital & Sonora 1958</h2>
+            <p class="text-xs hud-text-muted mt-0.5">
+              Megaestructura hueca de 8 sectores (Superficie · Sub-ciudad · Núcleo 0-G) + Sonora 1958
+            </p>
+          </div>
+          <button data-close-modal type="button" class="paper-btn paper-btn-accent">Reanudar</button>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 gap-4 text-xs hud-text-secondary">
+          <div class="space-y-1.5">
+            <div class="font-bold hud-text-accent border-b hud-divider pb-1">Teclado y Ratón</div>
+            <div><strong class="hud-text-primary">WASD</strong> — Mover a pie · W/S Acelerar/Frenar · A/D Girar</div>
+            <div><strong class="hud-text-primary">Ratón o Flechas</strong> — Cámara libre</div>
+            <div><strong class="hud-text-primary">Espacio</strong> — Saltar / Jetpack Orbital / Subir altura vehículo</div>
+            <div><strong class="hud-text-primary">Ctrl / Q</strong> — Bajar altura (vehículo, pozo, vuelo 3D, 0-G)</div>
+            <div><strong class="hud-text-primary">V / Clic Der</strong> — Dash Aéreo Cyber (esquiva plasma)</div>
+            <div><strong class="hud-text-primary">Shift</strong> — Correr / Turbo en autos y naves</div>
+            <div><strong class="hud-text-primary">F</strong> — Entrar/Salir vehículo, local o Terminal Lore</div>
+            <div><strong class="hud-text-primary">Clic Izq / E</strong> — Disparar (armas cyber y cañones de nave)</div>
+            <div><strong class="hud-text-primary">G</strong> — Modo Oleadas · <strong class="hud-text-primary">1-3</strong> Armas · <strong class="hud-text-primary">R</strong> Radio</div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="font-bold hud-text-teal border-b hud-divider pb-1">Mando (Gatillo + Palanca)</div>
+            <div><strong class="hud-text-primary">RT / ZR</strong> — Acelerar vehículo (disparar a pie)</div>
+            <div><strong class="hud-text-primary">LT / ZL</strong> — Frenar / Reversa en vehículo</div>
+            <div><strong class="hud-text-primary">Stick Izq</strong> — Mover a pie · Girar y subir/bajar altura en vehículo</div>
+            <div><strong class="hud-text-primary">Stick Der</strong> — Cámara (horizontal y vertical)</div>
+            <div><strong class="hud-text-primary">A</strong> — Saltar / Jetpack Orbital / Subir</div>
+            <div><strong class="hud-text-primary">RB</strong> — Dash Aéreo (a pie) / Disparar cañones (vehículo)</div>
+            <div><strong class="hud-text-primary">X</strong> — Correr / Turbo · <strong class="hud-text-primary">B</strong> — Abordar / Interactuar</div>
+            <div><strong class="hud-text-primary">Y</strong> — Cambiar cámara (3ra / 1ra) · <strong class="hud-text-primary">LB</strong> — Bajar</div>
+            <div><strong class="hud-text-primary">D-Pad Der</strong> — Radio · <strong class="hud-text-primary">Ajustes</strong> — Sensibilidad y Calibrador</div>
+          </div>
+        </div>
+
+        <div class="mt-4 p-3 hud-inner-box text-xs hud-text-secondary">
+          Haz clic sobre la vista 3D para activar la cámara libre con ratón. Usa
+          <strong class="hud-text-primary">Ajustes</strong> para regular brillo, contraste, contornos estilo Jet Set Radio y volumen por canal, o pulsa
+          <strong class="hud-text-primary">[G] Oleadas</strong> para enfrentar drones de combate en los 8 sectores.
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 5: Ajustes en vivo (Gráficos, Iluminación, Volumen 4 Canales y Mando) -->
+    <div id="modal-settings" class="modal-backdrop modal-backdrop-live hidden">
+      <div class="paper-modal max-w-md w-full p-5 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b hud-divider pb-3">
+          <div>
+            <h2 class="font-display text-2xl font-bold hud-text-primary">Ajustes en Vivo</h2>
+            <p class="text-[11px] hud-text-muted mt-0.5">
+              Los cambios de iluminación, contraste, contornos y audio se aplican al instante.
+            </p>
+          </div>
+          <button data-close-modal type="button" class="paper-btn paper-btn-accent">Listo</button>
+        </div>
+
+        <!-- Preajustes rápidos -->
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button id="btn-preset-balanced" type="button" class="paper-btn-sm">Noche Equilibrada</button>
+          <button id="btn-preset-jsr" type="button" class="paper-btn-sm">Jet Set Vibrante</button>
+          <button id="btn-preset-perf" type="button" class="paper-btn-sm">Rendimiento</button>
+        </div>
+
+        <!-- Sección 1: Gráficos e Iluminación -->
+        <div class="mt-4 space-y-2.5 p-3 hud-modal-card text-xs">
+          <div class="font-display text-sm font-bold hud-text-teal tracking-wide border-b hud-divider pb-1">
+            GRÁFICOS E ILUMINACIÓN
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-0.5">
+              <label for="set-exposure" class="hud-text-primary font-bold">Exposición / Brillo</label>
+              <span id="val-exposure" class="tabular-nums hud-text-teal font-bold">0.86</span>
+            </div>
+            <input id="set-exposure" type="range" min="0.50" max="1.30" step="0.02" value="0.86" class="hud-range" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-0.5">
+              <label for="set-contrast" class="hud-text-primary font-bold">Contraste</label>
+              <span id="val-contrast" class="tabular-nums hud-text-teal font-bold">1.00</span>
+            </div>
+            <input id="set-contrast" type="range" min="0.75" max="1.35" step="0.02" value="1.00" class="hud-range" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-0.5">
+              <label for="set-bloom" class="hud-text-primary font-bold">Brillo Neón (Bloom)</label>
+              <span id="val-bloom" class="tabular-nums hud-text-teal font-bold">0.22</span>
+            </div>
+            <input id="set-bloom" type="range" min="0.00" max="0.65" step="0.02" value="0.22" class="hud-range" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-0.5">
+              <label for="set-fog" class="hud-text-primary font-bold">Niebla Atmosférica</label>
+              <span id="val-fog" class="tabular-nums hud-text-teal font-bold">100%</span>
+            </div>
+            <input id="set-fog" type="range" min="0.20" max="1.60" step="0.05" value="1.00" class="hud-range" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-0.5">
+              <label for="set-fov" class="hud-text-primary font-bold">Campo de Visión (FOV)</label>
+              <span id="val-fov" class="tabular-nums hud-text-teal font-bold">66°</span>
+            </div>
+            <input id="set-fov" type="range" min="55" max="85" step="1" value="66" class="hud-range" />
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <label for="set-weather" class="hud-text-primary font-bold">Calidad de Clima</label>
+            <select id="set-weather" class="hud-select">
+              <option value="low">Bajo</option>
+              <option value="medium">Medio</option>
+              <option value="high" selected>Alto (Lluvia + Ondas + Polvo)</option>
+            </select>
+          </div>
+
+          <label class="flex items-center justify-between gap-2 pt-1 cursor-pointer">
+            <span class="hud-text-primary font-bold">Contornos Cel-Shading (Jet Set Radio)</span>
+            <input id="set-outlines" type="checkbox" checked class="w-4 h-4 accent-[#00f0ff]" />
+          </label>
+        </div>
+
+        <!-- Sección 2: Volumen por Canal -->
+        <div class="mt-3 space-y-2.5 p-3 hud-modal-card text-xs">
+          <div class="font-display text-sm font-bold hud-text-accent tracking-wide border-b hud-divider pb-1">
+            VOLUMEN DE AUDIO
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-0.5">
+              <label for="set-vol-master" class="hud-text-primary font-bold">Volumen Maestro</label>
+              <span id="val-vol-master" class="tabular-nums hud-text-teal font-bold">85%</span>
+            </div>
+            <input id="set-vol-master" type="range" min="0" max="1" step="0.02" value="0.85" class="hud-range" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-0.5">
+              <label for="set-vol-music" class="hud-text-primary font-bold">Música y Radio</label>
+              <span id="val-vol-music" class="tabular-nums hud-text-teal font-bold">65%</span>
+            </div>
+            <input id="set-vol-music" type="range" min="0" max="1" step="0.02" value="0.65" class="hud-range" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-0.5">
+              <label for="set-vol-sfx" class="hud-text-primary font-bold">Efectos y Combate</label>
+              <span id="val-vol-sfx" class="tabular-nums hud-text-teal font-bold">90%</span>
+            </div>
+            <input id="set-vol-sfx" type="range" min="0" max="1" step="0.02" value="0.90" class="hud-range" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-0.5">
+              <label for="set-vol-engine" class="hud-text-primary font-bold">Motores y Jetpack</label>
+              <span id="val-vol-engine" class="tabular-nums hud-text-teal font-bold">75%</span>
+            </div>
+            <input id="set-vol-engine" type="range" min="0" max="1" step="0.02" value="0.75" class="hud-range" />
+          </div>
+        </div>
+
+        <!-- Sección 3: Mando y Sensibilidad -->
+        <div class="mt-3 space-y-2.5 p-3 hud-modal-card text-xs">
+          <div class="font-display text-sm font-bold hud-text-teal tracking-wide border-b hud-divider pb-1">
+            MANDO Y CONDUCCIÓN
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-0.5">
+              <label for="set-cam-sens" class="hud-text-primary font-bold">Sensibilidad de Cámara</label>
+              <span id="val-cam-sens" class="tabular-nums hud-text-teal font-bold">1.00x</span>
+            </div>
+            <input id="set-cam-sens" type="range" min="0.50" max="2.00" step="0.05" value="1.00" class="hud-range" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-0.5">
+              <label for="set-steer-sens" class="hud-text-primary font-bold">Sensibilidad de Dirección</label>
+              <span id="val-steer-sens" class="tabular-nums hud-text-teal font-bold">1.00x</span>
+            </div>
+            <input id="set-steer-sens" type="range" min="0.50" max="1.80" step="0.05" value="1.00" class="hud-range" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-0.5">
+              <label for="set-deadzone" class="hud-text-primary font-bold">Zona Muerta del Mando</label>
+              <span id="val-deadzone" class="tabular-nums hud-text-teal font-bold">0.16</span>
+            </div>
+            <input id="set-deadzone" type="range" min="0.05" max="0.35" step="0.01" value="0.16" class="hud-range" />
+          </div>
+
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span class="hud-text-primary font-bold">Invertir Eje Y de Cámara</span>
+            <input id="set-invert-cam" type="checkbox" class="w-4 h-4 accent-[#00f0ff]" />
+          </label>
+
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span class="hud-text-primary font-bold">Invertir Altura / Vuelo (Palanca Y)</span>
+            <input id="set-invert-flight" type="checkbox" class="w-4 h-4 accent-[#00f0ff]" />
+          </label>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t hud-divider">
+          <button id="btn-open-calibrator" type="button" class="paper-btn">Calibrador NSW</button>
+          <button id="btn-settings-reset" type="button" class="paper-btn">Restablecer</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
